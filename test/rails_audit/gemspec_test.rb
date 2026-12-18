@@ -36,6 +36,7 @@ class GemspecTest < Minitest::Test
     refute_includes files, "FAQ.md"
     refute_includes files, "Rakefile"
     refute(files.any? { |path| path.start_with?(".trk/") }, "expected no .trk/ paths")
+    refute(files.any? { |path| path.start_with?(".agents/") }, "expected no .agents/ paths")
     refute(files.any? { |path| path.start_with?("docs/") }, "expected no docs/ paths")
   end
 

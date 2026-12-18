@@ -2,7 +2,7 @@
 
 A synthetic, intentionally minimal Rails app fixture. It exists to be the
 known-good "happy path" target for the execution-tier sandbox harness
-(`docs/execution-tier-proposal.md` §3.1–§3.3, §3.5) — the harness clones it
+(`docs/execution-audit.md`) — the harness clones it
 into a container, `bundle install`s it, loads its schema into a throwaway
 Postgres, boots it, and runs active_record_doctor against it. This app is
 **not** a demonstration of good Rails style; several

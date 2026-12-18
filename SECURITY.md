@@ -2,57 +2,35 @@
 
 ## Reporting a vulnerability
 
-Please report security issues privately via GitHub's
+Report security issues privately via GitHub's
 [private vulnerability reporting](https://github.com/fuentesjr/rails-audit/security/advisories/new)
-for this repository, rather than opening a public issue. Include a description, affected
-version/commit, and reproduction steps if you have them. You'll get an acknowledgement and
-a coordinated disclosure timeline.
+for this repository rather than opening a public issue. Include a description, affected version or commit, and reproduction steps if available.
 
-## Trust model: static pipeline vs. execution tier
+## Trust model: `audit` vs. `execution-audit`
 
-`rails-audit` has two very different execution profiles, and the security expectations
-differ sharply between them.
+`rails-audit` has two execution profiles with different security boundaries.
 
-### The static pipeline (`audit`) — does not run your app's code
+### Static pipeline (`audit`)
 
-The default `audit` command runs pinned static-analysis tools (brakeman, rubocop, reek)
-and reads files (source, `db/schema.rb`). It **does not boot the target app, connect to a
-database, or execute the target's code.** The trust surface is the same as running those
-linters yourself. This is the supported product.
+The default `audit` command runs pinned static-analysis tools (`brakeman`, `rubocop`, `reek`) and reads source files (`db/schema.rb`, `config/database.yml`, `Gemfile.lock`) without evaluating ERB or booting the target application. Its trust surface matches running those static analyzers locally.
 
-### The execution tier (`execution-audit`) — runs untrusted code
+### Experimental execution tier (`execution-audit`)
 
-The experimental `execution-audit` command **executes the target application's code** —
-`bundle install`, schema load, and app boot — in order to reach checks that require a live
-app. Running an untrusted project's code (including its gems' native extensions and any
-build scripts) is inherently dangerous. Two safeguards apply:
+The experimental `execution-audit` command runs target application code (`bundle install`, schema load, and app boot) inside a Docker container to run `active_record_doctor`. Executing a target's `Gemfile`, native extensions, and initializers carries arbitrary code execution risk. Two safeguards apply:
 
-1. **Explicit acknowledgement is mandatory.** The command refuses to run without
-   `--i-understand-untrusted-code-runs`. There is no way to skip this.
-2. **Container sandbox.** The target is cloned and run *inside* a container (no host bind
-   mount), with a throwaway database built from the committed schema, synthetic
-   environment secrets, and network fencing on the run phase.
+1. **Explicit confirmation:** The command refuses to run without `--i-understand-untrusted-code-runs`.
+2. **Container isolation:** The target is cloned or copied inside a non-root container (`--cap-drop=ALL`, `no-new-privileges`, no host bind mount) with throwaway database and Redis services and an `--internal` network during schema load and boot.
 
-**Threat model boundary.** The sandbox is designed to contain *container-class* risk —
-accidental damage, filesystem access to the host, credential exposure, and network
-egress during the run phase. It is **not** a defense against a determined attacker with a
-container-escape or hostile-kernel exploit. Do not point `execution-audit` at code you
-consider actively adversarial, and do not run it on a host where a container escape would
-be catastrophic. Prefer an isolated/disposable environment.
+**Known boundaries and limitations:**
 
-The execution tier is **not warranted reproducible**, and its deeper stages are deferred.
-The [historical proposal](docs/execution-tier-proposal.md) includes controls that Phase 8a
-did not implement, including an install-egress allowlist. See the
-[Phase 8a findings](docs/execution-tier-8a-findings.md) for measured limits and the no-go
-decision.
+- Network egress during `bundle install` is open to the Docker bridge network (an install-time egress allowlist is not implemented).
+- Shared-kernel containers mitigate accidental damage, host filesystem access, and run-phase egress, but do not defend against kernel exploits from actively hostile code. Run `execution-audit` in an isolated or disposable environment when auditing untrusted code.
+- `execution-audit` output is not warranted reproducible and is unsupported; see [`docs/execution-audit.md`](docs/execution-audit.md).
 
 ## Supported versions
 
-This project is pre-release (`0.1.0`). Security fixes are applied to `main`. There is no
-long-term-support branch yet.
+This project is pre-release (`0.1.0`). Security fixes apply to `main`.
 
-## A note on findings
+## Findings disclaimer
 
-`rails-audit` reports potential issues in a *target* codebase; a finding is not a proven
-exploit, and the tool can produce false positives. Treat its output as input to human
-review, not as an authoritative security certification.
+`rails-audit` reports potential issues in a target codebase. A finding is not a proven exploit, and static analysis can produce false positives. Treat output as input to human review rather than a security certification.

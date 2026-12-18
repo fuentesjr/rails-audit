@@ -24,7 +24,7 @@ class RubocopCustomCopsTest < Minitest::Test
       refute_includes offenses_by_file.fetch("slim_record.rb"), "RailsAudit/FatModel"
       refute_includes offenses_by_file.fetch("health_controller.rb"),
                       "RailsAudit/FatControllerAction"
-      # Presence of app/services/** is not an audit finding (application-operations R7 removed).
+      # Presence of app/services/** is not an audit finding.
       service_offenses = offenses_by_file.fetch("report_generator.rb", [])
       refute_includes service_offenses, "RailsAudit/ServiceObject"
 

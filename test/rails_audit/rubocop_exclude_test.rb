@@ -6,7 +6,7 @@ require "test_helper"
 # Guards against a silent false negative in the other direction from
 # RubocopPluginCopsTest: config ownership (--config) bypasses the target's
 # own AllCops: Exclude, so the CLI must ship its own minimal Exclude list
-# (DESIGN.md §9) or it lints generated files the target never hand-edits.
+# (docs/architecture.md) or it lints generated files the target never hand-edits.
 # The list must stay narrow — db/migrate/** and other real app code are
 # deliberately NOT excluded.
 class RubocopExcludeTest < Minitest::Test

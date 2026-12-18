@@ -42,7 +42,7 @@ Gem::Specification.new do |spec|
   spec.require_paths = ["lib"]
 
   # Pinned analysis toolchain. Versions are exact, not pessimistic: the
-  # determinism contract (docs/DESIGN.md §4) scopes the exit-code, impact, and
+  # determinism contract (docs/architecture.md) scopes the exit-code, impact, and
   # category tables to these exact versions. Bumping any tool requires
   # re-verifying its exit-code table and re-checking for schema drift first.
   spec.add_dependency "brakeman", "8.0.5"

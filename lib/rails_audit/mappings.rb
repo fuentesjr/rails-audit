@@ -42,7 +42,7 @@ module RailsAudit
       # rubocop-minitest is mostly assertion-style guidance (Minitest/AssertNil, etc.) — info/
       # style is the right default. The genuine correctness-shaped cops (dead assertions,
       # `ensure` skipped under `skip`) are overridden individually below so they don't fall
-      # into this style bucket, per DESIGN.md §8's adoption condition.
+      # into this style bucket (docs/architecture.md).
       "Minitest" => { impact: "info", category: "style" }.freeze
     }.freeze
     RUBOCOP_DEFAULT = { impact: "low", category: "style" }.freeze
@@ -192,7 +192,7 @@ module RailsAudit
     private_class_method :rubocop_mapping
 
     def reek_mapping(rule)
-      # DESIGN section 9 leaves NilCheck and MissingSafeMethod ambiguous; Phase 1 uses design.
+      # NilCheck and MissingSafeMethod remain in design; see .agents/docs/internal-notes.md.
       family = REEK_RULE_FAMILIES.find { |_name, rules| rules.include?(rule) }&.first || :design
       REEK_FAMILY_MAPPINGS.fetch(family)
     end
